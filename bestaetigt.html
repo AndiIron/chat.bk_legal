@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>E-Mail bestätigt – chat.bk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="status-page">
+  <!-- Ziel des Bestätigungslinks aus der Registrierungsmail (Supabase „Site URL“).
+       Supabase hängt bei Erfolg ?code=… an, bei Fehlern error/error_description
+       als Query- oder Hash-Parameter. -->
+  <main id="success">
+    <p class="status-icon" aria-hidden="true">✓</p>
+    <h1>E-Mail-Adresse bestätigt</h1>
+    <p>Vielen Dank! Deine Registrierung ist abgeschlossen.</p>
+    <p>Öffne jetzt die App <strong>chat.bk</strong> auf deinem iPhone und melde dich mit deiner E-Mail-Adresse und deinem Passwort an.</p>
+  </main>
+
+  <main id="failure" hidden>
+    <p class="status-icon" aria-hidden="true">!</p>
+    <h1>Bestätigung fehlgeschlagen</h1>
+    <p id="failure-reason">Der Bestätigungslink ist ungültig oder abgelaufen.</p>
+    <p>Versuche, dich in der App <strong>chat.bk</strong> anzumelden. Falls deine Adresse schon bestätigt ist, klappt das direkt. Sonst registriere dich bitte erneut, dann bekommst du einen neuen Link.</p>
+  </main>
+
+  <footer>
+    Fragen? <a href="mailto:apps@bibelkommentare.de">apps@bibelkommentare.de</a>
+  </footer>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      var error = params.get("error") || hash.get("error");
+      if (!error) return;
+
+      var code = params.get("error_code") || hash.get("error_code");
+      var reasons = {
+        otp_expired: "Der Bestätigungslink ist abgelaufen oder wurde bereits verwendet."
+      };
+      document.getElementById("failure-reason").textContent =
+        reasons[code] || "Der Bestätigungslink ist ungültig oder abgelaufen.";
+      document.getElementById("success").hidden = true;
+      document.getElementById("failure").hidden = false;
+    })();
+  </script>
+</body>
+</html>
